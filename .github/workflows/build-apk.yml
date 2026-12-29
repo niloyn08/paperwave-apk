@@ -18,6 +18,10 @@ jobs:
 
       - name: Unpack uploaded bundle if present
         run: |
+          if [ -f paperwave-bundle.txt ]; then
+            base64 -d paperwave-bundle.txt > paperwave-github-apk.zip
+            rm -f paperwave-bundle.txt
+          fi
           if [ -f paperwave-github-apk.zip ]; then
             unzip -o paperwave-github-apk.zip -d _extract
             rm -rf _extract/paper2audio-free/.github
