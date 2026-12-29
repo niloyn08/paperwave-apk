@@ -1,1 +1,97 @@
+name: Build Paperwave Android APK
 
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack uploaded bundle if present
+        run: |
+          if [ -f paperwave-github-apk.zip ]; then
+            unzip -o paperwave-github-apk.zip -d _extract
+            rm -rf _extract/paper2audio-free/.github
+            cp -a _extract/paper2audio-free/. .
+            rm -rf _extract paperwave-github-apk.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet || git commit -m "Unpack Paperwave project files"
+            git push
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit tests
+        run: node --test tests/cleaner.test.mjs
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare web assets in www/
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp index.html manifest.json sw.js www/
+          cp -r js styles assets vendor www/
+
+      - name: Install Capacitor and add Android platform
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+          npx cap sync android
+
+      - name: Enable cleartext traffic for optional local AI endpoints
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          if 'android:usesCleartextTraffic' not in text:
+              text = text.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+              manifest.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Paperwave-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paperwave-debug-apk
+          path: dist/Paperwave-debug.apk
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-latest
+          name: Paperwave Android APK (Latest)
+          body: |
+            Automated Android APK build for Paperwave (Document-to-Audio PWA).
+            Download Paperwave-debug.apk below and install it on your Android device.
+          files: dist/Paperwave-debug.apk
+          make_latest: true
