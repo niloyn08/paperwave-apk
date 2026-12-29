@@ -1,0 +1,8 @@
+{
+  "name": "paperwave",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/cleaner.test.mjs"
+  }
+}

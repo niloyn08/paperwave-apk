@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#21194d"/><stop offset=".47" stop-color="#9978ce"/><stop offset=".68" stop-color="#ffc3b1"/><stop offset="1" stop-color="#372962"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#b7a1dd"/><stop offset="1" stop-color="#241b51"/></linearGradient>
+<pattern id="stars" width="173" height="110" patternUnits="userSpaceOnUse"><path d="M24 53h2M98 27h2M56 83h1M129 75h2" stroke="#fff" stroke-width="1.8"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1200v400H0z"/><path fill="url(#stars)" d="M0 0h1200v160H0z"/>
+<circle cx="875" cy="172" r="65" fill="#ffdfc6"/>
+<path fill="#705192" d="M0 70l310 180 187-119 73 64 70-36 133 68 58-40 74 42 187-139 108 60v136H0z"/>
+<path fill="#493773" d="M0 115l423 117 120-49 203 70 132-29 41 12 215-98 66 17v151H0z"/>
+<path fill="url(#lake)" d="M0 260h1200v140H0z"/>
+<path fill="#ffe6cc" opacity=".7" d="M809 265h132l-95 5 62 6-95 5 74 2 38 7-92 6 63 2 27 6-74 7 60 4-20 10-30 4 22-12-72-7 50-7-64-6 26-9-39-6 49-11z"/>
+<path fill="#1d1a42" d="M0 146l480 50 157 66 107 19-283 16L0 374zM1200 177l-162 72-104 35 266 12z"/>
+<path fill="#13132d" d="M0 285l530 45 225 70H0zM1200 305l-120 39-168 56h288z"/>
+</svg>

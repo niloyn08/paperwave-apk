@@ -1,0 +1,11 @@
+{
+  "appId": "com.paperwave.app",
+  "appName": "Paperwave",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

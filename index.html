@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#111115" />
+    <title>Paperwave · My Library</title>
+    <link rel="icon" href="assets/icon.svg" />
+    <link rel="apple-touch-icon" href="assets/icon.svg" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="styles/main.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <noscript>Enable JavaScript to use Paperwave.</noscript>
+    <button class="scrim" data-action="sidebar" aria-label="Close navigation"></button>
+    <aside class="sidebar" id="sidebar">
+      <button class="brand" data-action="library">
+        <img src="assets/brand.svg" width="36" alt="" />Paperwave
+      </button>
+      <nav aria-label="Workspace">
+        <button data-action="library" class="selected"><i data-icon="library"></i>My Library</button>
+        <button data-action="favorites"><i data-icon="heart"></i>Favorites</button>
+        <button data-action="highlights"><i data-icon="highlighter"></i>Highlights</button>
+        <button data-action="downloads"><i data-icon="download"></i>Downloads</button>
+      </nav>
+      <div class="folder-label">
+        Folders
+        <button class="icon" data-action="new-folder" aria-label="New folder" title="New folder">
+          <i data-icon="plus"></i>
+        </button>
+      </div>
+      <nav aria-label="Folders" id="folders"></nav>
+      <div class="side-foot">
+        <button id="installation" data-action="install" hidden>
+          <i data-icon="arrow-down-to-line"></i>Install app
+        </button>
+        <button data-action="shortcuts"><i data-icon="keyboard"></i>Keyboard shortcuts</button>
+        <button data-action="settings"><i data-icon="settings"></i>Settings</button>
+        <button id="engine" data-action="voices"></button>
+      </div>
+    </aside>
+    <main id="main">
+      <section id="library" class="workspace">
+        <header class="topbar">
+          <button class="icon mobile" data-action="sidebar" aria-label="Navigation">
+            <i data-icon="menu"></i>
+          </button>
+          <h1 id="page-title">My Library</h1>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search library..."
+              aria-label="Search library"
+              autocomplete="off"
+            /><kbd>/</kbd></label
+          >
+          <button class="primary add" data-action="add">
+            <i data-icon="plus"></i>Add<span> document</span>
+          </button>
+        </header>
+        <div id="banner"></div>
+        <div id="toolbar" class="toolbar"></div>
+        <div id="documents"></div>
+      </section>
+      <section id="reader" hidden>
+        <header class="reader-bar">
+          <button data-action="library" class="plain">
+            <i data-icon="arrow-left"></i><span>Library</span>
+          </button>
+          <button class="icon" data-action="toc" title="Chapters" aria-label="Chapters">
+            <i data-icon="list-tree"></i>
+          </button>
+          <button class="plain" data-action="go-back" id="go-back">
+            <i data-icon="undo-2"></i><span>Go back</span>
+          </button>
+          <span class="spacer"></span>
+          <select id="mode" aria-label="Listening mode">
+            <option value="full">Full text</option>
+            <option value="quick">Quick summary</option>
+            <option value="long">Long summary</option>
+          </select>
+          <button
+            class="icon"
+            data-action="doc-notes"
+            aria-label="Highlights and notes"
+            title="Highlights and notes"
+          >
+            <i data-icon="highlighter"></i>
+          </button>
+          <button class="icon" data-action="settings" aria-label="Reader settings" title="Reader settings">
+            <i data-icon="type"></i>
+          </button>
+          <button class="icon" data-action="clean" aria-label="Text cleaning" title="Text cleaning">
+            <i data-icon="wand-sparkles"></i>
+          </button>
+          <button class="icon" data-action="chat" aria-label="Chat with document" title="Chat with document">
+            <i data-icon="message-circle"></i>
+          </button>
+          <button
+            class="icon"
+            data-action="export"
+            aria-label="Generate offline audio"
+            title="Generate offline audio"
+          >
+            <i data-icon="download"></i>
+          </button>
+          <button class="icon reader-more" data-action="reader-menu" aria-label="Reader menu">
+            <i data-icon="ellipsis"></i>
+          </button>
+        </header>
+        <div class="reading">
+          <nav id="toc" aria-label="Table of contents"></nav>
+          <div id="scroll-text"><article id="article"></article></div>
+        </div>
+        <button class="follow primary" data-action="follow" hidden>
+          <i data-icon="audio-lines"></i>Follow playback
+        </button>
+      </section>
+    </main>
+    <footer class="dock" aria-label="Audiobook player">
+      <div id="now"></div>
+      <div class="transport">
+        <div class="controls">
+          <button
+            class="icon chapter"
+            data-action="prev-chapter"
+            aria-label="Previous chapter"
+            title="Previous chapter"
+          >
+            <i data-icon="skip-back"></i>
+          </button>
+          <button
+            class="icon sentence"
+            data-action="prev"
+            aria-label="Previous sentence"
+            title="Previous sentence"
+          >
+            <i data-icon="step-back"></i>
+          </button>
+          <button class="icon skip" data-action="rewind" title="Back 15 seconds" aria-label="Back 15 seconds">
+            <i data-icon="rotate-ccw"></i><span>15</span>
+          </button>
+          <button id="play" data-action="play" aria-label="Play" title="Play">
+            <i data-icon="play"></i>
+          </button>
+          <button
+            class="icon skip"
+            data-action="forward"
+            title="Forward 30 seconds"
+            aria-label="Forward 30 seconds"
+          >
+            <i data-icon="rotate-cw"></i><span>30</span>
+          </button>
+          <button class="icon sentence" data-action="next" aria-label="Next sentence" title="Next sentence">
+            <i data-icon="step-forward"></i>
+          </button>
+          <button
+            class="icon chapter"
+            data-action="next-chapter"
+            aria-label="Next chapter"
+            title="Next chapter"
+          >
+            <i data-icon="skip-forward"></i>
+          </button>
+        </div>
+        <div class="timeline">
+          <time id="elapsed">0:00</time
+          ><input
+            id="timeline"
+            type="range"
+            min="0"
+            max="10000"
+            value="0"
+            aria-label="Playback position"
+          /><time id="duration">0:00</time>
+        </div>
+      </div>
+      <div class="options">
+        <button id="voice" data-action="voices" title="Voice and engine"></button>
+        <button id="speed" data-action="speed" title="Playback speed">1.0×</button>
+        <button class="icon" data-action="timer" title="Sleep timer" aria-label="Sleep timer">
+          <i data-icon="moon"></i>
+        </button>
+        <button class="icon" data-action="volume" id="volume" title="Volume" aria-label="Volume">
+          <i data-icon="volume-2"></i>
+        </button>
+        <button class="icon mobile" data-action="player-menu" aria-label="Player options">
+          <i data-icon="ellipsis"></i>
+        </button>
+      </div>
+    </footer>
+    <div id="selection" hidden></div>
+    <button id="model-load" data-action="voices" hidden>
+      <span>Loading Kokoro</span><progress value="0" max="100"></progress>
+    </button>
+    <div id="toast" role="status" hidden></div>
+    <div id="dropzone" hidden><i data-icon="file-up"></i>Drop documents to import</div>
+    <button id="task" data-action="task" hidden></button>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <dialog id="popover"></dialog>
+    <input
+      type="file"
+      hidden
+      multiple
+      id="files"
+      accept=".txt,.pdf,.epub,.docx,.pptx,.md,.markdown,.htm,.html"
+    />
+  </body>
+</html>

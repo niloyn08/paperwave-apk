@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Paperwave — Document to Audio",
+  "short_name": "Paperwave",
+  "description": "Listen to your documents and read along, right on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#111115",
+  "background_color": "#101014",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
