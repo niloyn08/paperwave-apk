@@ -1,5 +1,5 @@
 // Bump after changing static assets. Leave model, voice and user caches alone.
-const VERSION = 'paperwave-shell-text-1';
+const VERSION = 'paperwave-shell-text-2';
 const shell = [
   "./",
   "./index.html",

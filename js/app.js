@@ -437,6 +437,7 @@ function renderReader() {
   $('#scroll-text').scrollTop = 0;
   if (audio.index > 0) center(true);
   $('.follow').hidden = true;
+  audio.prefetch(2);
 }
 function changeMode(mode) {
   if (mode === audio.mode) return;
@@ -617,7 +618,7 @@ function voiceDialog() {
     'Voice & engine',
     `<label>Narrator<select id="narrator">${voices.map(([id, label]) => option(id, label, settings.voice)).join('')}</select></label>
     <div id="model" class="panel">${modelStatus()}</div>
-    ${toggle('instant', 'Instant voice', settings.instant, 'Use Web Speech while Kokoro loads. Switch off to return to the AI narrator. System voices vary by browser and may use online services.')}
+    ${toggle('instant', window.Capacitor?.isNativePlatform?.() ? 'Instant Native Voice (Smooth Android TTS)' : 'Instant voice', settings.instant, window.Capacitor?.isNativePlatform?.() ? 'Zero-lag playback using your phone’s built-in TTS engine. Switch off to use Kokoro-82M AI voices.' : 'Use fast system speech while Kokoro loads. Switch off to return to the AI narrator. System voices vary by browser and may use online services.')}
     ${menuItem('dictionary', 'book-a', 'Pronunciation dictionary')}${menuItem('pauses', 'sliders-horizontal', 'Pause controls')}`
   );
 }
@@ -1395,7 +1396,7 @@ function wire() {
         break;
       case 'instant':
         settings.instant = t.checked;
-        if (t.checked) audio.warm();
+        if (t.checked && !window.Capacitor?.isNativePlatform?.()) audio.warm();
         voiceChanged().catch(fail);
         break;
       case 'dyslexia':
@@ -1507,6 +1508,8 @@ async function init() {
     Object.assign(settings, savedPrefs);
     settings.cleaning = { ...defaultCleaning, ...savedPrefs.cleaning };
     settings.ai = { ...settings.ai, ...savedPrefs.ai };
+  } else if (window.Capacitor?.isNativePlatform?.()) {
+    settings.instant = true;
   }
   applyTheme();
   audio = new AudioEngine(settings, changed, report, toast);

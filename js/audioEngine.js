@@ -43,6 +43,8 @@ export const pauseAfter = (a, i, p) =>
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
 export const sentenceKey = (docId, voice, pace, text) => docId + '|' + voice + '|' + pace + '|' + text;
 const abort = () => new DOMException('Cancelled', 'AbortError');
+export const nativeTTS = () =>
+  typeof window !== 'undefined' ? window.Capacitor?.Plugins?.TextToSpeech || null : null;
 
 // Coordinate consumers through a single worker. Bounded export batches share
 // cached or in-flight sentences with playback, without blocking a seek.
@@ -75,7 +77,7 @@ class Synthesis {
   remember(k, blob) {
     this.memory.delete(k);
     this.memory.set(k, blob);
-    if (this.memory.size > 32) this.memory.delete(this.memory.keys().next().value);
+    if (this.memory.size > 64) this.memory.delete(this.memory.keys().next().value);
   }
   cancel(owner) {
     const ids = [];
@@ -149,6 +151,16 @@ export class AudioEngine {
   warm() {
     const voice = (voices.find((v) => v[0] === this.options.voice) || voices[0])[2];
     this.synth.worker.postMessage({ type: 'init', voice });
+  }
+  prefetch(count = 2) {
+    if (!this.doc || !this.chunks.length || this.options.instant || this.info.state !== 'ready') return;
+    const epoch = this.epoch;
+    for (let i = this.index; i < this.index + count && i < this.chunks.length; i++) {
+      if (this.buffers.has(i)) continue;
+      this.synth
+        .sentence(this.doc.id, this.chunks[i], this.options, 'prefetch', 8 + (i - this.index), () => epoch === this.epoch)
+        .catch(() => {});
+    }
   }
   load(doc, pos = {}) {
     this.stop();
@@ -249,7 +261,10 @@ export class AudioEngine {
     this.waiting = false;
     clearTimeout(this.delay);
     clearInterval(this.speechClock);
-    if (this.speaking) window.speechSynthesis?.cancel();
+    if (this.speaking) {
+      nativeTTS()?.stop().catch(() => {});
+      window.speechSynthesis?.cancel();
+    }
     this.speaking = false;
     for (const a of this.players) {
       a.onended = a.ontimeupdate = a.onerror = null;
@@ -283,7 +298,7 @@ export class AudioEngine {
     this.run(this.epoch);
   }
   fill(epoch) {
-    for (let i = this.index; i <= this.index + 4 && i < this.chunks.length; i++) {
+    for (let i = this.index; i <= this.index + 6 && i < this.chunks.length; i++) {
       if (this.buffers.has(i)) continue;
       const promise = this.synth
         .sentence(
@@ -314,8 +329,18 @@ export class AudioEngine {
   async run(epoch) {
     const i = this.index;
     if (epoch !== this.epoch || !this.playing) return;
-    if (this.options.instant && 'speechSynthesis' in window) {
-      return this.browserSpeech(epoch);
+    const hasFastSpeech = Boolean(nativeTTS() || (typeof window !== 'undefined' && 'speechSynthesis' in window));
+    if (this.options.instant && hasFastSpeech) {
+      return this.fastSpeech(epoch);
+    }
+    if (!this.options.instant && this.info.state !== 'ready' && hasFastSpeech) {
+      if (this.info.state === 'idle') this.warm();
+      this.fill(epoch);
+      if (!this.bridgeNoticed) {
+        this.bridgeNoticed = true;
+        this.notice('Playing instantly while Kokoro AI loads in the background…');
+      }
+      return this.fastSpeech(epoch);
     }
     this.fill(epoch);
     this.waiting = true;
@@ -356,6 +381,45 @@ export class AudioEngine {
       if (epoch !== this.epoch) return;
       this.pause();
       this.notice('Playback interrupted. Press Play to resume.');
+    }
+  }
+  fastSpeech(epoch) {
+    if (nativeTTS()) return this.nativeSpeech(epoch);
+    return this.browserSpeech(epoch);
+  }
+  async nativeSpeech(epoch) {
+    const i = this.index;
+    const tts = nativeTTS();
+    const phrase = pronounce(this.chunks[i].text, this.options.rules);
+    const offset = Math.floor(this.fraction * phrase.length);
+    const wordStart = phrase.lastIndexOf(' ', Math.max(0, offset - 1)) + 1;
+    const text = phrase.slice(wordStart).trim() || phrase;
+    this.speaking = true;
+    const start = this.fraction;
+    const rate = clamp(this.options.rate, 0.5, 4);
+    const now = performance.now();
+    this.speechClock = setInterval(() => {
+      this.fraction = Math.min(0.99, start + ((performance.now() - now) * rate) / 1000 / (this.times[i] || 1));
+      this.changed('tick');
+    }, 140);
+    this.changed('playing');
+    try {
+      await tts.speak({
+        text,
+        lang: 'en-US',
+        rate,
+        pitch: 1.0,
+        volume: clamp(this.options.volume, 0, 1),
+        category: 'ambient',
+      });
+      if (epoch === this.epoch) this.advance(epoch);
+    } catch (e) {
+      if (epoch !== this.epoch) return;
+      clearInterval(this.speechClock);
+      this.speaking = false;
+      this.options.instant = false;
+      this.notice('Native speech unavailable. Switching to Kokoro.');
+      this.jump(i, true, this.fraction, false);
     }
   }
   browserSpeech(epoch) {
